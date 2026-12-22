@@ -2,6 +2,11 @@
 
 What each release of CheapTrip brought, newest first. The installers are on the [releases page](https://github.com/Chip-jpg/CheapTrip/releases), and the [development history](docs/ROADMAP.md) has every change card by card.
 
+## Unreleased
+
+- Installing from source works on Python 3.12, 3.13 and 3.14 again: two pinned libraries (`lxml`, `pydantic`) had no packages for them.
+- Security updates for the libraries the app and its build use. Nothing changes in the app itself.
+
 ## 1.0.0 (2026-10-26)
 
 The final release: 0.8.7, tested from end to end and declared finished. Nothing in the app changes.
