@@ -7,6 +7,7 @@ import httpx
 
 from config import get_settings
 from utils.logging_config import get_logger
+from utils.masking import describe_error
 from utils.timeutil import utcnow
 
 log = get_logger(__name__)
@@ -80,7 +81,7 @@ class CurrencyConverter:
                     CurrencyConverter._fetched_at = utcnow()
                     log.info("currency_rates_refreshed", count=len(self._live_rates))
         except Exception as exc:
-            log.warning("currency_fetch_failed", error=str(exc), fallback="static_rates")
+            log.warning("currency_fetch_failed", error=describe_error(exc), fallback="static_rates")
 
     def supports(self, currency: str) -> bool:
         currency = (currency or "").upper().strip()

@@ -12,6 +12,7 @@ import httpx
 
 from storage.models import RawFlightResult, RawHotelResult, SearchTask
 from utils.logging_config import get_logger
+from utils.masking import mask_secrets
 
 log = get_logger(__name__)
 
@@ -111,7 +112,7 @@ class _OutcomeReporting:
         return 10
 
     def _record_error(self, message: str) -> None:
-        self.__dict__.setdefault("_errors", []).append(message)
+        self.__dict__.setdefault("_errors", []).append(mask_secrets(message))
 
     def _report_status(self, status: ScrapeStatus, message: Optional[str] = None) -> None:
         self.__dict__["_status_override"] = status
@@ -133,7 +134,7 @@ class _OutcomeReporting:
         except Exception as exc:
             log.error("scraper_failed", source=self.source_id, error=str(exc))
             return ScrapeOutcome(
-                self.source_id, ScrapeStatus.ERROR, error=str(exc),
+                self.source_id, ScrapeStatus.ERROR, error=mask_secrets(str(exc)),
                 duration_ms=int((time.monotonic() - started) * 1000),
             )
 
