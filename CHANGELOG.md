@@ -2,6 +2,10 @@
 
 What each release of CheapTrip brought, newest first. The installers are on the [releases page](https://github.com/Chip-jpg/CheapTrip/releases), and the [development history](docs/ROADMAP.md) has every change card by card.
 
+## Unreleased
+
+- **Fixed:** keys could end up in `logs/engine.log`. When Telegram or exchangerate-api answered with an error, the whole address was logged, with the bot token or the key in it. Now only the kind of error is, and every key is replaced by `***` in all log lines and stored errors, also with `LOG_LEVEL=DEBUG`. Logs written before this keep what they hold: delete old ones before sharing them, and if one was shared, replace the key (for the bot, with @BotFather).
+
 ## 1.0.0 (2026-10-26)
 
 The final release: 0.8.7, tested from end to end and declared finished. Nothing in the app changes.

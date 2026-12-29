@@ -1,10 +1,15 @@
 from __future__ import annotations
 
 from functools import lru_cache
-from typing import List
+from typing import Any, List
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from utils.masking import remember_secrets
+
+# Settings whose names end like this hold a key: they never reach the logs (utils/masking.py)
+SECRET_SUFFIXES = ("_key", "_token")
 
 
 class Settings(BaseSettings):
@@ -115,6 +120,9 @@ class Settings(BaseSettings):
     # Logging
     log_level: str = Field(default="INFO")
     log_file: str = Field(default="./logs/engine.log")
+
+    def model_post_init(self, context: Any) -> None:
+        remember_secrets(getattr(self, name) for name in type(self).model_fields if name.endswith(SECRET_SUFFIXES))
 
 
 @lru_cache(maxsize=1)

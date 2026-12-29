@@ -17,6 +17,7 @@ from storage.database import mark_alerted, was_route_alerted_recently
 from storage.models import AlertTier, BookingConfidence, Trip
 from utils.events import get_event_bus
 from utils.logging_config import get_logger
+from utils.masking import describe_error
 
 log = get_logger(__name__)
 
@@ -101,7 +102,7 @@ class TelegramNotifier:
                 async with httpx.AsyncClient(timeout=15.0) as client:
                     resp = await client.post(url, json=payload)
             except httpx.HTTPError as exc:
-                log.warning("telegram_send_error", attempt=attempt, error=str(exc))
+                log.warning("telegram_send_error", attempt=attempt, error=describe_error(exc))
                 if attempt < _SEND_ATTEMPTS:
                     await _pause(_RETRY_BASE_DELAY_S * attempt)
                 continue

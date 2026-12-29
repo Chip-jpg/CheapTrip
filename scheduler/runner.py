@@ -37,6 +37,7 @@ from storage.price_analytics import PriceIndex
 from trip_builder.builder import build_trips
 from utils.events import get_event_bus
 from utils.logging_config import get_logger
+from utils.masking import mask_secrets
 from utils.sources import source_name
 from utils.timeutil import utcnow
 
@@ -243,7 +244,7 @@ async def run_pipeline_cycle(
         stats["status"] = "stopped"
         raise
     except Exception as exc:
-        stats["status"], stats["error"] = "failed", str(exc) or type(exc).__name__
+        stats["status"], stats["error"] = "failed", mask_secrets(str(exc)) or type(exc).__name__
         log.error("pipeline_cycle_failed", error=str(exc), exc_info=True)
         # Do NOT crash the scheduler — just log
     finally:

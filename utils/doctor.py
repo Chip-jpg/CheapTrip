@@ -12,6 +12,7 @@ from typing import List, Tuple
 import httpx
 
 from config import get_settings
+from utils.masking import describe_error
 from utils.timeutil import utcnow
 
 # The engine is unhealthy when its last completed cycle is older than this many intervals
@@ -69,7 +70,7 @@ async def _telegram_checks() -> List[Check]:
             _, chat = await _telegram_call(client, "getChat", chat_id=settings.telegram_chat_id)
             _, hook = await _telegram_call(client, "getWebhookInfo")
     except httpx.HTTPError as exc:
-        return [Check("warn", "Telegram", f"could not reach Telegram to check the token: {exc}")]
+        return [Check("warn", "Telegram", f"could not reach Telegram to check the token: {describe_error(exc)}")]
 
     name = me.get("result", {}).get("username", "?")
     checks = [Check("ok", "Telegram", f"bot @{name}, chat {settings.telegram_chat_id}")]
