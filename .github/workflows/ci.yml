@@ -8,13 +8,19 @@ on:
 
 jobs:
   test:
+    # 3.11: the oldest supported, and what the installer ships. 3.13: a current one, where every
+    # pinned dependency must still install from wheels
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: |
             requirements.txt

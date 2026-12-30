@@ -5,6 +5,8 @@ What each release of CheapTrip brought, newest first. The installers are on the 
 ## Unreleased
 
 - **Fixed:** keys could end up in `logs/engine.log`. When Telegram or exchangerate-api answered with an error, the whole address was logged, with the bot token or the key in it. Now only the kind of error is, and every key is replaced by `***` in all log lines and stored errors, also with `LOG_LEVEL=DEBUG`. Logs written before this keep what they hold: delete old ones before sharing them, and if one was shared, replace the key (for the bot, with @BotFather).
+- Installing from source works on Python 3.13 and 3.14: two pinned libraries (`lxml`, `pydantic`) had no packages for them.
+- Security updates for the libraries the app and its build use. Nothing changes in the app itself.
 
 ## 1.0.0 (2026-10-26)
 
