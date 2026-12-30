@@ -3,14 +3,45 @@ from __future__ import annotations
 import logging
 import os
 import sys
+import traceback
 from typing import Any
 
 import structlog
 
 from config import get_settings
+from utils.masking import mask_secrets
+
+_format = logging.Handler.format
+
+
+def _masked_format(handler: logging.Handler, record: logging.LogRecord) -> str:
+    return mask_secrets(_format(handler, record))
+
+
+def _masked_handle_error(handler: logging.Handler, record: logging.LogRecord) -> None:
+    """A line that can't be written goes to stderr, as logging does, with its keys masked."""
+    if not logging.raiseExceptions or not sys.stderr:
+        return
+    try:
+        sys.stderr.write(mask_secrets(
+            f"--- Logging error ---\n{traceback.format_exc()}"
+            f"Logger: {record.name}\nMessage: {record.msg!r}\nArguments: {record.args!r}\n"))
+    except Exception:  # reporting a logging problem must not cause another one
+        pass
+
+
+def _mask_all_handlers() -> None:
+    """
+    Mask keys in the finished text of every handler: ours, a library's own (pywebview
+    adds one) and any added later. Only there is everything in one string: the message,
+    its arguments and the traceback. A filter on a logger would miss its children's lines.
+    """
+    logging.Handler.format = _masked_format
+    logging.Handler.handleError = _masked_handle_error
 
 
 def configure_logging() -> None:
+    _mask_all_handlers()
     settings = get_settings()
     level = getattr(logging, settings.log_level.upper(), logging.INFO)
 
@@ -36,7 +67,8 @@ def configure_logging() -> None:
     formatter = structlog.stdlib.ProcessorFormatter(
         processors=[
             structlog.stdlib.ProcessorFormatter.remove_processors_meta,
-            structlog.dev.ConsoleRenderer(),
+            # plain: with rich installed, the default prints local variables, keys included
+            structlog.dev.ConsoleRenderer(exception_formatter=structlog.dev.plain_traceback),
         ],
     )
 
@@ -60,8 +92,9 @@ def configure_logging() -> None:
     file_handler.setFormatter(file_formatter)
     root.addHandler(file_handler)
 
-    # Quiet noisy libraries
-    for lib in ("httpx", "httpcore", "aiosqlite", "apscheduler"):
+    # Quiet noisy libraries, also with LOG_LEVEL=DEBUG. The HTTP ones log URLs and headers, and
+    # hpack logs them encoded too, where a key can't be recognised (httpx2, httpcore2: anthropic's)
+    for lib in ("httpx", "httpcore", "httpx2", "httpcore2", "hpack", "h2", "h11", "aiosqlite", "apscheduler"):
         logging.getLogger(lib).setLevel(logging.WARNING)
 
 

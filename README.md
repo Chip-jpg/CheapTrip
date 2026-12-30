@@ -152,6 +152,8 @@ The window uses Microsoft Edge WebView2, which Windows 10 and 11 already have. W
 
 ### Option A — Python 3.11+
 
+Tested on 3.11 to 3.14; CI runs 3.11 and 3.13, and the Windows installer ships 3.11.
+
 ```bash
 git clone https://github.com/Chip-jpg/CheapTrip.git
 cd CheapTrip

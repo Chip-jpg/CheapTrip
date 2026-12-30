@@ -48,6 +48,7 @@ from storage.database import (
 from storage.models import AlertTier
 from utils import airports
 from utils.logging_config import get_logger
+from utils.masking import describe_error
 from utils.timeutil import utcnow
 
 log = get_logger(__name__)
@@ -254,7 +255,7 @@ class CommandBot:
                 except asyncio.TimeoutError:
                     continue
                 except Exception as exc:
-                    log.warning("telegram_commands_poll_failed", error=str(exc))
+                    log.warning("telegram_commands_poll_failed", error=describe_error(exc))
                     try:
                         await asyncio.wait_for(stop.wait(), timeout=backoff)
                     except asyncio.TimeoutError:

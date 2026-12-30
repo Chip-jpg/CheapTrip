@@ -29,6 +29,7 @@ from scrapers.base import BaseFlightScraper, ScrapeStatus, SearchCapability, bui
 from storage.models import RawFlightResult, SearchTask
 from utils.airport_clusters import cluster_city_code
 from utils.logging_config import get_logger
+from utils.masking import describe_error
 
 log = get_logger(__name__)
 
@@ -155,7 +156,7 @@ class TravelpayoutsScraper(BaseFlightScraper):
                     try:
                         rows = await self._fetch(client, query)
                     except (httpx.HTTPError, ValueError) as exc:
-                        self._record_error(f"{query[0]} {query[2]}: {exc}")
+                        self._record_error(f"{query[0]} {query[2]}: {describe_error(exc)}")
                         rows = []
                     if rows is None:  # auth failure or rate limit: stop this cycle
                         break
